@@ -1,0 +1,33 @@
+import bpy
+import os
+
+export_folder = r"D:\your\export\folder"
+os.makedirs(export_folder, exist_ok=True)
+
+for obj in bpy.data.objects:
+    
+    if obj.type in ['CURVE', 'MESH']:
+        
+        bpy.ops.object.select_all(action='DESELECT')
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        
+        # Convert curve → mesh
+        if obj.type == 'CURVE':
+            bpy.ops.object.convert(target='MESH')
+        
+        # ✅ FIX: ensure material exists
+        if not obj.data.materials:
+            mat = bpy.data.materials.new(name="AutoMaterial")
+            obj.data.materials.append(mat)
+        
+        filepath = os.path.join(export_folder, obj.name + ".3mf")
+        
+        bpy.ops.export_mesh.threemf(
+            filepath=filepath,
+            use_selection=True,
+            coordinate_precision=8,
+            use_mesh_modifiers=True
+        )
+        
+        print(f"Exported: {filepath}")
